@@ -28,6 +28,53 @@
       - i3xrocks-volume
       - dunst
       - libnotify-bin
+      - i3lock
+      - imagemagick
+      - libglib2.0-bin
+      - python3
     state: present
     update_cache: true
+  become: true
+
+- name: Regolith | Ubuntu | Install wallpaper lock command
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/wallpaper-lock.py"
+    dest: /usr/local/bin/regolith-wallpaper-lock
+    state: link
+    owner: root
+    group: root
+    force: true
+    follow: false
+  become: true
+
+- name: Regolith | Ubuntu | Ensure Regolith user config directory exists
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.config/regolith3"
+    state: directory
+    mode: "0755"
+
+- name: Regolith | Ubuntu | Set wallpaper lock command
+  ansible.builtin.lineinfile:
+    path: "{{ ansible_facts['user_dir'] }}/.config/regolith3/Xresources"
+    regexp: "^{{ item | regex_escape }}:"
+    line: "{{ item }}: /usr/local/bin/regolith-wallpaper-lock"
+    create: true
+    mode: "0644"
+  loop:
+    - wm.program.lock
+    - wm.program.lock_i3
+
+- name: Regolith | Ubuntu | Check obsolete blurred lock command
+  ansible.builtin.stat:
+    path: /usr/local/bin/regolith-blurred-lock
+    follow: false
+  register: regolith_blurred_lock
+
+- name: Regolith | Ubuntu | Remove obsolete blurred lock command
+  ansible.builtin.file:
+    path: /usr/local/bin/regolith-blurred-lock
+    state: absent
+  when:
+    - regolith_blurred_lock.stat.islnk | default(false)
+    - regolith_blurred_lock.stat.lnk_target == role_path ~ '/files/lockscreen.sh'
   become: true

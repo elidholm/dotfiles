@@ -20,6 +20,10 @@ vim.api.nvim_create_user_command("Sw", function()
 	vim.cmd("SudoWrite")
 end, { desc = "Use [S]udo permissions to [W]rite file" })
 
+vim.api.nvim_create_user_command("Nw", function()
+	vim.cmd("noautocmd write")
+end, { desc = "[N]o-format [W]rite (skip autoformat)" })
+
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move selected lines down" })
 vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move selected lines up" })
 
